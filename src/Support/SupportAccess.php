@@ -178,6 +178,47 @@ abstract class SupportAccess {
     }
 
 /**
+ * Whether an operator may enter a tenant's area now, and why, for the
+ * tenant's page in the platform.
+ *
+ * @param \Nata\ORM\Entity $tenant Tenant.
+ * @param bool $isOwn Whether it is the operator's own tenant (never entered this way).
+ * @return array{allowed: bool, status: string} State.
+ */
+    public function status($tenant, bool $isOwn = false): array {
+        $until = $this->ownerAllowsUntil($tenant);
+        if (!$this->isOpen($tenant)) {
+            $status = $this->_statusMessage('closed');
+        } elseif ($this->isDuringSetup($tenant)) {
+            $status = $this->_statusMessage('setup');
+        } elseif ($until !== null) {
+            $status = $this->_statusMessage('allowed', $this->label($until));
+        } else {
+            $status = $this->_statusMessage('none');
+        }
+
+        return ['allowed' => !$isOwn && $this->isAllowed($tenant), 'status' => $status];
+    }
+
+/**
+ * The sentence of a support state.
+ *
+ * @param string $state One of closed, setup, allowed, none.
+ * @param string|null $until Until when the owner allows it (allowed).
+ * @return string Sentence.
+ */
+    protected function _statusMessage(string $state, ?string $until = null): string {
+        $messages = [
+            'closed' => __d('platform_admin', 'Suspended: no entry.'),
+            'setup' => __d('platform_admin', 'Being set up: you may enter until it works.'),
+            'allowed' => __d('platform_admin', 'The owner allowed the access until {0}.', [(string)$until]),
+            'none' => __d('platform_admin', 'Not allowed: an owner allows it in their settings.'),
+        ];
+
+        return $messages[$state] ?? $state;
+    }
+
+/**
  * Refuse an access.
  *
  * @param string $reason Reason (see _message()).

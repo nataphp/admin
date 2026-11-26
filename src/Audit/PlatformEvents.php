@@ -97,6 +97,21 @@ class PlatformEvents {
     }
 
 /**
+ * The kinds of the record's filter: value => label. A value ending in '.'
+ * is a group (all the events that start with it). An app adds its own by
+ * extending it.
+ *
+ * @return array<string, string> Value => label.
+ */
+    public function kinds(): array {
+        return [
+            'tenant.' => __d('platform_admin', 'Accounts'),
+            'support.' => __d('platform_admin', 'Support access'),
+            self::USER_INVITED => __d('platform_admin', 'Invitations'),
+        ];
+    }
+
+/**
  * The label of an event.
  *
  * @param string $event Event.
@@ -104,6 +119,21 @@ class PlatformEvents {
  */
     public function label(string $event): string {
         return $this->labels()[$event] ?? $event;
+    }
+
+/**
+ * Lines ready to show: the line, its label and its detail.
+ *
+ * @param array<int, \PlatformAdmin\Model\Entity\PlatformEvent> $lines Lines.
+ * @return array<int, array{line: \PlatformAdmin\Model\Entity\PlatformEvent, label: string, detail: string}> Rows.
+ */
+    public function rows(array $lines): array {
+        $rows = [];
+        foreach ($lines as $line) {
+            $rows[] = ['line' => $line, 'label' => $this->label((string)$line->event), 'detail' => $this->detailLabel($line)];
+        }
+
+        return $rows;
     }
 
 /**
@@ -284,6 +314,28 @@ class PlatformEvents {
             ->toArray();
 
         return ['events' => $events, 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+
+/**
+ * What a support session saved, by table, for reading: "Serviços: 3".
+ * Tables with the same name add up; an unnamed table shows as itself.
+ *
+ * @param array<string, int> $versions Table => versions (versionsDuring()).
+ * @param array<string, string> $names Table => name.
+ * @return string[] Labels.
+ */
+    public function versionLabels(array $versions, array $names): array {
+        $totals = [];
+        foreach ($versions as $model => $count) {
+            $name = $names[$model] ?? $model;
+            $totals[$name] = ($totals[$name] ?? 0) + $count;
+        }
+        $labels = [];
+        foreach ($totals as $name => $count) {
+            $labels[] = $name . ': ' . $count;
+        }
+
+        return $labels;
     }
 
 /**

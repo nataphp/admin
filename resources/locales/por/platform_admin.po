@@ -238,3 +238,143 @@ msgstr "Acesso de suporte a <strong>{0}</strong>, até {1}. Os responsáveis vee
 #: templates/PlatformAdmin/_support_banner.tpl
 msgid "Leave"
 msgstr "Sair"
+
+#: src/Support/SupportAccess.php
+msgid "Suspended: no entry."
+msgstr "Suspenso: não dá para entrar."
+
+#: src/Support/SupportAccess.php
+msgid "Being set up: you may enter until it works."
+msgstr "Em configuração: podes entrar até começar a funcionar."
+
+#: src/Support/SupportAccess.php
+msgid "The owner allowed the access until {0}."
+msgstr "O acesso foi autorizado até {0}."
+
+#: src/Support/SupportAccess.php
+msgid "Not allowed: an owner allows it in their settings."
+msgstr "Sem autorização: quem gere a conta dá-a nas definições."
+
+#: src/Audit/PlatformEvents.php
+msgid "Accounts"
+msgstr "Contas"
+
+#: src/Audit/PlatformEvents.php templates/PlatformAdmin/_support_card.tpl
+msgid "Support access"
+msgstr "Acesso de suporte"
+
+#: src/Audit/PlatformEvents.php
+msgid "Invitations"
+msgstr "Convites"
+
+#: src/Controller/Traits/HealthCheck.php
+msgid "database: no answer"
+msgstr "base de dados: sem resposta"
+
+#: src/Controller/Traits/TasksPage.php
+msgid "Scheduled tasks"
+msgstr "Tarefas agendadas"
+
+#: src/Controller/Traits/EventsPage.php
+msgid "Record"
+msgstr "Registo"
+
+#: src/Controller/Traits/SupportActions.php
+msgid "You left the support session."
+msgstr "Saíste do acesso de suporte."
+
+#: templates/http/Platform/PlatformAdmin/tasks.tpl
+msgid "The last run of each command of the cron."
+msgstr "A última execução de cada comando do cron."
+
+#: templates/http/Platform/PlatformAdmin/tasks.tpl
+msgid "An external monitor (UptimeRobot, Better Stack…) can watch {0}: it answers 503 when one is missing."
+msgstr "Um monitor externo (UptimeRobot, Better Stack…) pode vigiar {0}: responde 503 quando alguma está em falta."
+
+#: templates/http/Platform/PlatformAdmin/tasks.tpl
+msgid "last success on {0}"
+msgstr "último sucesso a {0}"
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "What the platform did to each account, and the support access. Never the data: only what, who and when."
+msgstr "O que a plataforma fez em cada conta, e os acessos de suporte. Nunca os dados: só o quê, quem e quando."
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "All accounts"
+msgstr "Todas as contas"
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "Kind"
+msgstr "Tipo"
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "Everything"
+msgstr "Tudo"
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "With the changes during support"
+msgstr "Com as alterações durante o suporte"
+
+#: templates/http/Platform/PlatformAdmin/events.tpl
+msgid "Filter"
+msgstr "Filtrar"
+
+#: templates/http/Platform/PlatformAdmin/_events.tpl
+msgid "1 line"
+msgstr "1 linha"
+
+#: templates/http/Platform/PlatformAdmin/_events.tpl
+msgid "{0} lines"
+msgstr "{0} linhas"
+
+#: templates/http/Platform/PlatformAdmin/_events.tpl
+msgid "Nothing recorded"
+msgstr "Nada registado"
+
+#: templates/http/Platform/PlatformAdmin/_events.tpl
+msgid "Each thing the platform does to an account, and each support access, shows here."
+msgstr "Cada coisa que a plataforma faz numa conta, e cada acesso de suporte, aparece aqui."
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "Allowed"
+msgstr "Autorizado"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "No access"
+msgstr "Sem acesso"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "Enter"
+msgstr "Entrar"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "For {0} minutes at most, as an owner. The owners are told, and the access is recorded."
+msgstr "Durante {0} minutos no máximo, com os acessos de quem gere a conta. Essas pessoas são avisadas e o acesso fica registado."
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "no changes"
+msgstr "sem alterações"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "1 change"
+msgstr "1 alteração"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "{0} changes"
+msgstr "{0} alterações"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "What was done"
+msgstr "O que se fez"
+
+#: templates/PlatformAdmin/_support_card.tpl
+msgid "Saved: {0}"
+msgstr "Gravado: {0}"
+
+#: templates/PlatformAdmin/_events_card.tpl
+msgid "See all"
+msgstr "Ver tudo"
+
+#: templates/PlatformAdmin/_events_card.tpl
+msgid "Nothing recorded yet."
+msgstr "Ainda nada registado."

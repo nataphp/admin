@@ -46,4 +46,20 @@ class PlatformEventsTest extends TestCase {
         $this->assertSame('plan.changed', $events->label('plan.changed'));
     }
 
+/**
+ * What a support session saved, for reading: named tables add up, an
+ * unnamed one shows as itself.
+ *
+ * @return void
+ */
+    public function testVersionLabels(): void {
+        $labels = (new PlatformEvents())->versionLabels(
+            ['Services' => 2, 'TechnicalRecords' => 1, 'TechnicalRecordMixes' => 3, 'Gadgets' => 1],
+            ['Services' => 'Serviços', 'TechnicalRecords' => 'Fichas técnicas', 'TechnicalRecordMixes' => 'Fichas técnicas']
+        );
+
+        $this->assertSame(['Serviços: 2', 'Fichas técnicas: 4', 'Gadgets: 1'], $labels);
+        $this->assertSame([], (new PlatformEvents())->versionLabels([], []));
+    }
+
 }

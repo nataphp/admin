@@ -2,7 +2,7 @@
 
 Platform administration for multi-tenant NataPHP apps, where each user works in one tenant (an organization, a restaurant…) and a few users are platform operators. Package `nataphp/admin`, plugin `PlatformAdmin`, namespace `PlatformAdmin\`.
 
-It has the services the apps already shared, the platform layout and its partials, without routes or controllers yet:
+It has the services the apps already shared, the platform layout and its partials, and the generic pages as controller traits (the routes and the tenant pages stay in each app):
 
 - **Support access** (`Support\SupportAccess`): an operator enters a tenant's own area as one of its owners. Always while the tenant is being set up; once it works, only while an owner allows it, for one of `DURATIONS`. A session lasts `SESSION_MINUTES` at most, never past the authorization, and is checked again on each request.
 - **The operator's copy is never saved** (`Support\SupportCopy`, `Support\SupportCopyGuard`): for those requests the operator acts as a marked copy of themselves, with the tenant and the owner role. Saving it would move the operator's own account to the tenant. That happened in acertev on 2026-11-25: a photo uploaded in a support session saved the copy in cascade.
@@ -201,6 +201,35 @@ An item is active when its `controller` (one or a list) is the current one. The 
 ```
 
 **Replacing a template.** A view rendered with the plugin searches the app's folders first, then the package's. An app file with the same name replaces the package's, for example `templates/http/Platform/platform_admin_layout.tpl` or `templates/PlatformAdmin/_empty.tpl`. The package's names are its own for this reason: an app file with a common name on the way up, such as `templates/http/layout.tpl`, would win. A layout's name cannot have a folder, because the view keeps only the file name. `Templates::path()` looks for the app's copy the same way.
+
+### Pages and actions (since 1.3)
+
+Controller traits for the app's platform controllers. The routes stay in the app.
+
+| Trait | What it gives | The app writes |
+|---|---|---|
+| `TasksPage` | `index()`: the scheduled tasks | `_heartbeats()` |
+| `EventsPage` | `index()`: the record, with filters and HTMX pages | `_platformEvents()` |
+| `SupportActions` | `support($id)`, `supportEnd()` and `_supportState($tenant, $isOwn)` for the tenant's page | `_supportAccess()`, `_supportEvents()`, `_supportTenant($id)` |
+| `HealthCheck` | `_healthResponse($heartbeats)`: the text of the health URL, with 200 or 503 | the public action |
+
+The pages render the package's views (`templates/http/Platform/PlatformAdmin/`). An app replaces one with a file of the same name in `templates/http/Platform/PlatformAdmin/`.
+
+`SupportActions::_supportRefusals()` lists the exceptions that mean "refused", so their message is shown. By default that is the package's `SupportAccessException`. An app whose `_refuse()` throws its own exception adds it there.
+
+On the tenant's page, use the cards:
+
+```smarty
+{include file='PlatformAdmin/_support_card.tpl'}   {* $support = $this->_supportState($tenant, $isOwn) *}
+{include file='PlatformAdmin/_events_card.tpl'}    {* $events = $platformEvents->rows($platformEvents->forTenant($id, 8)), $events_url *}
+```
+
+What these pages call the tenant comes from `Settings`: the table, the filter's parameter, the labels, the URLs of the tenant's page, its area and the support actions, the tables' names in "What was done", and the title suffix. See the docblock of `PlatformAdmin\Settings`.
+
+An app changes the wording by extending its classes:
+- `SupportAccess::_statusMessage()` for the support state;
+- `PlatformEvents::kinds()` for the groups of the filter;
+- `labels()` for its own events.
 
 ### Scheduled task health
 
