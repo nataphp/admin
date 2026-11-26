@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PlatformAdmin Plugin\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Sérgio Dinis Lopes\n"
+"Language-Team: Sérgio Dinis Lopes\n"
+"Language: pt_PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/Support/SupportCopyGuard.php
+msgid "The support copy of an operator is never saved."
+msgstr "A cópia de suporte de um operador nunca é gravada."
+
+#: src/Support/SupportAccess.php
+msgid "Choose for how long."
+msgstr "Escolhe durante quanto tempo."
+
+#: src/Support/SupportAccess.php
+msgid "Only the platform team can enter a tenant's area."
+msgstr "Só a equipa da plataforma pode entrar na área de um cliente."
+
+#: src/Support/SupportAccess.php
+msgid "This is your own account: sign in normally."
+msgstr "É a tua própria conta: entra normalmente."
+
+#: src/Support/SupportAccess.php
+msgid "The account is suspended."
+msgstr "A conta está suspensa."
+
+#: src/Support/SupportAccess.php
+msgid "The owner has not allowed the access."
+msgstr "O responsável não autorizou o acesso."
+
+#: src/Support/SupportAccess.php
+msgid "at {0}"
+msgstr "às {0}"
+
+#: src/Support/SupportAccess.php
+msgid "tomorrow at {0}"
+msgstr "amanhã às {0}"
+
+#: src/Support/SupportAccess.php
+msgid "{0} at {1}"
+msgstr "{0} às {1}"
+
+#: src/Presence/Presence.php
+msgid "now"
+msgstr "agora"
+
+#: src/Presence/Presence.php
+msgid "{0} min ago"
+msgstr "há {0} min"
+
+#: src/Presence/Presence.php
+msgid "{0} h ago"
+msgstr "há {0} h"
+
+#: src/Presence/Presence.php
+msgid "yesterday"
+msgstr "ontem"
+
+#: src/Presence/Presence.php
+msgid "{0} days ago"
+msgstr "há {0} dias"
+
+#: src/Health/Heartbeats.php
+msgid "the last run failed"
+msgstr "a última execução falhou"
+
+#: src/Health/Heartbeats.php
+msgid "never ran successfully"
+msgstr "nunca correu com sucesso"
+
+#: src/Health/Heartbeats.php
+msgid "no success for {0} (limit: {1})"
+msgstr "sem sucesso há {0} (limite: {1})"
+
+#: src/Health/Heartbeats.php
+msgid "{0} min"
+msgstr "{0} min"
+
+#: src/Health/Heartbeats.php
+msgid "{0} h"
+msgstr "{0} h"
+
+#: src/Health/Heartbeats.php
+msgid "{0} days"
+msgstr "{0} dias"

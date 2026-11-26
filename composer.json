@@ -1,0 +1,34 @@
+{
+    "name": "nataphp/admin",
+    "description": "Platform administration for multi-tenant NataPHP apps: support access to a tenant with consent and a never-saved operator copy, presence, scheduled task health",
+    "type": "nataphp-plugin",
+    "license": "MIT",
+    "homepage": "https://github.com/nataphp/admin",
+    "authors": [
+        {
+            "name": "Sérgio Dinis Lopes",
+            "homepage": "https://github.com/sergiodlopes"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "nataphp/core": "^1.1.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "PlatformAdmin\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PlatformAdmin\\Test\\": "tests/"
+        }
+    },
+    "extra": {
+        "nataphp": {
+            "name": "PlatformAdmin",
+            "bootstrap": false,
+            "routes": false
+        }
+    }
+}
