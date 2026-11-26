@@ -11,6 +11,7 @@ use DateTimeInterface;
 use LogicException;
 use Nata\I18n\Time;
 use Nata\ORM\TableRegistry;
+use PlatformAdmin\Audit\PlatformEvents;
 
 /**
  * A platform operator entering a tenant's own area to help, as one of its
@@ -74,6 +75,28 @@ abstract class SupportAccess {
  * The support sessions table.
  */
     const SESSIONS = 'SupportSessions';
+
+/**
+ * Kind of a session (support_sessions.kind): entered while the tenant was
+ * being set up, without an authorization.
+ */
+    const KIND_SETUP = 'setup';
+
+/**
+ * Kind of a session: entered with an owner's authorization.
+ */
+    const KIND_CONSENTED = 'consented';
+
+/**
+ * Why a session ended before it expired (support_sessions.ended_reason):
+ * the operator left.
+ */
+    const END_LEFT = 'left';
+
+/**
+ * Why a session ended: an owner withdrew the authorization.
+ */
+    const END_WITHDRAWN = 'withdrawn';
 
 /**
  * Now (tests fix it).
@@ -201,15 +224,17 @@ abstract class SupportAccess {
  *
  * @param \Nata\ORM\Entity $tenant Tenant.
  * @param int $hours Key of DURATIONS.
+ * @param \Nata\ORM\Entity|null $owner The owner who allows it (recorded).
  * @return \Nata\I18n\Time End of the authorization (UTC).
  */
-    public function allow($tenant, int $hours): Time {
+    public function allow($tenant, int $hours, $owner = null): Time {
         if (!isset(static::DURATIONS[$hours])) {
             $this->_refuse('duration');
         }
         $until = (clone $this->_now)->timezone('UTC')->modify('+' . $hours . ' hours');
         $tenant->support_access_until = $until->format('Y-m-d H:i:s');
         TableRegistry::get(static::TENANTS)->save($tenant, ['associated' => false]);
+        $this->_events()->record(PlatformEvents::SUPPORT_ALLOWED, ['tenant' => $tenant, 'actor' => $owner, 'detail' => static::DURATIONS[$hours]]);
 
         return $until;
     }
@@ -219,30 +244,38 @@ abstract class SupportAccess {
  * the tenant is being set up the access stays, as part of the launch).
  *
  * @param \Nata\ORM\Entity $tenant Tenant.
+ * @param \Nata\ORM\Entity|null $owner The owner who withdraws it (recorded).
  * @return void
  */
-    public function withdraw($tenant): void {
+    public function withdraw($tenant, $owner = null): void {
         $tenant->support_access_until = null;
         TableRegistry::get(static::TENANTS)->save($tenant, ['associated' => false]);
+        $this->_events()->record(PlatformEvents::SUPPORT_WITHDRAWN, ['tenant' => $tenant, 'actor' => $owner]);
         if ($this->isDuringSetup($tenant)) {
             return;
         }
-        TableRegistry::get(static::SESSIONS)->updateAll(
-            ['ended_at' => $this->_utcNow()],
-            [static::TENANT_KEY => (int)$tenant->id, 'ended_at IS' => null, 'expires_at >' => $this->_utcNow()]
-        );
+        $alias = static::SESSIONS;
+        $running = TableRegistry::get($alias)->find()
+            ->where([$alias . '.' . static::TENANT_KEY => (int)$tenant->id, $alias . '.ended_at IS' => null, $alias . '.expires_at >' => $this->_utcNow()])
+            ->all();
+        foreach ($running as $session) {
+            $this->_endSession($session, static::END_WITHDRAWN, $tenant);
+        }
     }
 
 /**
  * An operator enters the tenant's area: a support session of
  * SESSION_MINUTES at most, never past the owner's authorization. The owners
- * are told (_notifyOwners()).
+ * are told (_notifyOwners()) and the start is recorded (PlatformEvents),
+ * with its kind: KIND_SETUP while the tenant is being set up, otherwise
+ * KIND_CONSENTED.
  *
  * @param \Nata\ORM\Entity $operator Platform operator.
  * @param \Nata\ORM\Entity $tenant Tenant.
+ * @param array $context ip: the operator's IP.
  * @return \Nata\ORM\Entity Session (its id goes in the PHP session).
  */
-    public function start($operator, $tenant) {
+    public function start($operator, $tenant, array $context = []) {
         if (!$this->isOperator($operator)) {
             $this->_refuse('not_operator');
         }
@@ -260,12 +293,23 @@ abstract class SupportAccess {
         if (!$this->isDuringSetup($tenant) && $ownerUntil !== null && $ownerUntil->getTimestamp() < $expires->getTimestamp()) {
             $expires = $ownerUntil;
         }
+        $kind = $this->isDuringSetup($tenant) ? static::KIND_SETUP : static::KIND_CONSENTED;
+        $ip = isset($context['ip']) && $context['ip'] !== '' ? mb_substr((string)$context['ip'], 0, 45) : null;
         $session = TableRegistry::get(static::SESSIONS)->save([
             static::TENANT_KEY => (int)$tenant->id,
             'user_id' => (int)$operator->id,
             'operator_name' => (string)$operator->name,
+            'kind' => $kind,
+            'ip_address' => $ip,
             'started_at' => $this->_utcNow(),
             'expires_at' => $expires->format('Y-m-d H:i:s'),
+        ]);
+        $this->_events()->record(PlatformEvents::SUPPORT_STARTED, [
+            'tenant' => $tenant,
+            'actor' => $operator,
+            'support_session_id' => (int)$session->id,
+            'detail' => $kind,
+            'ip' => $ip,
         ]);
         $this->_notifyOwners($tenant, $session);
 
@@ -319,10 +363,85 @@ abstract class SupportAccess {
             return null;
         }
         if (empty($session->ended_at) && $this->_utc($session->expires_at)->getTimestamp() > $this->_now->getTimestamp()) {
-            $sessions->updateAll(['ended_at' => $this->_utcNow()], ['id' => (int)$session->id]);
+            $this->_endSession($session, static::END_LEFT);
         }
 
         return (int)$session->{static::TENANT_KEY};
+    }
+
+/**
+ * End a running session now, with the reason, and record it.
+ *
+ * @param \Nata\ORM\Entity $session Support session.
+ * @param string $reason END_LEFT or END_WITHDRAWN.
+ * @param \Nata\ORM\Entity|null $tenant Tenant (for its name in the record), when at hand.
+ * @return void
+ */
+    protected function _endSession($session, string $reason, $tenant = null): void {
+        TableRegistry::get(static::SESSIONS)->updateAll(
+            ['ended_at' => $this->_utcNow(), 'ended_reason' => $reason],
+            ['id' => (int)$session->id]
+        );
+        $data = [
+            'actor_id' => $session->user_id,
+            'actor_name' => $session->operator_name,
+            'support_session_id' => (int)$session->id,
+            'detail' => $reason,
+        ];
+        $tenant = $tenant ?: TableRegistry::get(static::TENANTS)->find()
+            ->where([static::TENANTS . '.id' => (int)$session->{static::TENANT_KEY}])
+            ->first();
+        if ($tenant) {
+            $data['tenant'] = $tenant;
+        } else {
+            $data['tenant_id'] = (int)$session->{static::TENANT_KEY};
+        }
+        $this->_events()->record(PlatformEvents::SUPPORT_ENDED, $data);
+    }
+
+/**
+ * How a session was entered, for display.
+ *
+ * @param \Nata\ORM\Entity $session Support session.
+ * @return string Label, or '' for a session recorded before the kind was.
+ */
+    public function kindLabel($session): string {
+        $labels = [
+            static::KIND_SETUP => __d('platform_admin', 'During setup'),
+            static::KIND_CONSENTED => __d('platform_admin', 'Authorized'),
+        ];
+
+        return $labels[(string)$session->kind] ?? '';
+    }
+
+/**
+ * How a session ended, for display: running, the operator left, the
+ * authorization was withdrawn, or it expired.
+ *
+ * @param \Nata\ORM\Entity $session Support session.
+ * @return string Label.
+ */
+    public function endLabel($session): string {
+        if (empty($session->ended_at)) {
+            return $this->_utc($session->expires_at)->getTimestamp() > $this->_now->getTimestamp()
+                ? __d('platform_admin', 'running')
+                : __d('platform_admin', 'expired');
+        }
+        $labels = [
+            static::END_LEFT => __d('platform_admin', 'left'),
+            static::END_WITHDRAWN => __d('platform_admin', 'authorization withdrawn'),
+        ];
+
+        return $labels[(string)$session->ended_reason] ?? __d('platform_admin', 'ended');
+    }
+
+/**
+ * The platform's record. An app with its own events returns its subclass.
+ *
+ * @return \PlatformAdmin\Audit\PlatformEvents Record.
+ */
+    protected function _events(): PlatformEvents {
+        return new PlatformEvents($this->_now);
     }
 
 /**

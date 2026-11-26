@@ -90,3 +90,71 @@ msgstr "{0} h"
 #: src/Health/Heartbeats.php
 msgid "{0} days"
 msgstr "{0} dias"
+
+#: src/Support/SupportAccess.php
+msgid "During setup"
+msgstr "Em configuração"
+
+#: src/Support/SupportAccess.php
+msgid "Authorized"
+msgstr "Autorizado"
+
+#: src/Support/SupportAccess.php
+msgid "running"
+msgstr "a decorrer"
+
+#: src/Support/SupportAccess.php
+msgid "expired"
+msgstr "terminou sozinho"
+
+#: src/Support/SupportAccess.php
+msgid "left"
+msgstr "saiu"
+
+#: src/Support/SupportAccess.php
+msgid "authorization withdrawn"
+msgstr "autorização retirada"
+
+#: src/Support/SupportAccess.php
+msgid "ended"
+msgstr "terminou"
+
+#: src/Audit/PlatformEvents.php
+msgid "Account created"
+msgstr "Conta criada"
+
+#: src/Audit/PlatformEvents.php
+msgid "Account suspended"
+msgstr "Conta suspensa"
+
+#: src/Audit/PlatformEvents.php
+msgid "Account reactivated"
+msgstr "Conta reativada"
+
+#: src/Audit/PlatformEvents.php
+msgid "Account deleted"
+msgstr "Conta apagada"
+
+#: src/Audit/PlatformEvents.php
+msgid "Invitation sent"
+msgstr "Convite enviado"
+
+#: src/Audit/PlatformEvents.php
+msgid "Support access allowed"
+msgstr "Acesso de suporte autorizado"
+
+#: src/Audit/PlatformEvents.php
+msgid "Support access withdrawn"
+msgstr "Acesso de suporte retirado"
+
+#: src/Audit/PlatformEvents.php
+msgid "Support session started"
+msgstr "Entrada no acesso de suporte"
+
+#: src/Audit/PlatformEvents.php
+msgid "Support session ended"
+msgstr "Saída do acesso de suporte"
+
+#: src/Audit/PlatformEvents.php
+msgid "Change during support"
+msgstr "Alteração durante o suporte"

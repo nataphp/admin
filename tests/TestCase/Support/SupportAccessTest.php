@@ -146,6 +146,25 @@ class SupportAccessTest extends TestCase {
     }
 
 /**
+ * How a session was entered and how it ended.
+ *
+ * @return void
+ */
+    public function testKindAndEndLabels(): void {
+        $access = $this->_access('2027-03-05 10:00:00');
+        $session = fn (array $properties) => new Entity($properties + ['kind' => null, 'ended_at' => null, 'ended_reason' => null, 'expires_at' => '2027-03-05 10:30:00']);
+
+        $this->assertSame(__d('platform_admin', 'During setup'), $access->kindLabel($session(['kind' => SupportAccess::KIND_SETUP])));
+        $this->assertSame(__d('platform_admin', 'Authorized'), $access->kindLabel($session(['kind' => SupportAccess::KIND_CONSENTED])));
+        $this->assertSame('', $access->kindLabel($session([])), 'a session from before the kind');
+        $this->assertSame(__d('platform_admin', 'running'), $access->endLabel($session([])));
+        $this->assertSame(__d('platform_admin', 'expired'), $access->endLabel($session(['expires_at' => '2027-03-05 09:00:00'])));
+        $this->assertSame(__d('platform_admin', 'left'), $access->endLabel($session(['ended_at' => '2027-03-05 09:40:00', 'ended_reason' => SupportAccess::END_LEFT])));
+        $this->assertSame(__d('platform_admin', 'authorization withdrawn'), $access->endLabel($session(['ended_at' => '2027-03-05 09:40:00', 'ended_reason' => SupportAccess::END_WITHDRAWN])));
+        $this->assertSame(__d('platform_admin', 'ended'), $access->endLabel($session(['ended_at' => '2027-03-05 09:40:00'])), 'ended before the reason was recorded');
+    }
+
+/**
  * Labels after "até": today, tomorrow or a date, in TIMEZONE.
  *
  * @return void

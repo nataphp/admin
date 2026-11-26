@@ -8,6 +8,7 @@ This first version has the services the apps already shared, without routes or t
 - **The operator's copy is never saved** (`Support\SupportCopy`, `Support\SupportCopyGuard`): for those requests the operator acts as a marked copy of themselves, with the tenant and the owner role. Saving it would move the operator's own account to the tenant. That happened in acertev on 2026-11-25: a photo uploaded in a support session saved the copy in cascade.
 - **Presence** (`Presence\Presence`): `users.last_seen_at`, written at most every `WRITE_MINUTES`, "online" within `ONLINE_MINUTES`.
 - **Scheduled task health** (`Health\Heartbeats`): the last run of each cron in `command_runs`, and which ones stopped.
+- **The platform's record** (`Audit\PlatformEvents`, table `platform_events`, since 1.1). It holds what the platform did to a tenant, the support access (allowed, withdrawn, started, ended), and every request that changes something during a support session. Each support session also records its kind (`setup` or `consented`), why it ended (`left` or `withdrawn`) and the operator's IP.
 
 Messages are in English, with a Portuguese (pt-PT) translation (`__d('platform_admin', …)`).
 
@@ -108,6 +109,27 @@ $file->owner_id = (int)$authUser->id;
 Call `(new Presence())->touch($user)` with the person's own row, before a support session swaps in the copy. Skip the requests the browser makes on its own, such as a notifications poll.
 
 To show it, use `Presence::isOnline($user->last_seen_at)` and `Presence::ago($user->last_seen_at)`.
+
+### The platform's record
+
+The support access records its own events: `allow($tenant, $hours, $owner)`, `withdraw($tenant, $owner)`, `start($operator, $tenant, ['ip' => …])` and `end()`. When the app resolves a running session on a request, it also records the request:
+
+```php
+(new PlatformEvents())->recordRequest($session, $user, $tenant, $request->getMethod(), $request->here(false), $request->clientIp());
+```
+
+Only `POST`, `PUT`, `PATCH` and `DELETE` are recorded, with the method and the path. The query string is left out, because a search may carry a name. Form data is never recorded.
+
+The app records what its platform area does with `record($event, ['tenant' => …, 'actor' => …, 'detail' => …])`. Events such as a plan or a trial get their labels by extending `labels()`. For display, the class offers:
+
+- `forTenant()`: the latest lines of a tenant, without the requests;
+- `forSession()` and `requestCounts()`: what each session did;
+- `versionsDuring($session)`: the versions the operator saved meanwhile, by table, from `entity_versions`;
+- `page($filters)`: a filtered page for a record screen.
+
+A line never holds contents: the event, who, which tenant, a short detail, and the method and path of a request. The tenant's and the actor's names are copied, and there are no foreign keys, so a line outlives a deleted tenant or user.
+
+Translations are cached by NataPHP (`__nata_core__`, 10 days) and not invalidated when the `.mo` changes. After updating the package on a server that already used it, clear the `nata_platform_admin_*` entries of that cache.
 
 ### Scheduled task health
 
