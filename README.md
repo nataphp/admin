@@ -2,13 +2,14 @@
 
 Platform administration for multi-tenant NataPHP apps, where each user works in one tenant (an organization, a restaurant…) and a few users are platform operators. Package `nataphp/admin`, plugin `PlatformAdmin`, namespace `PlatformAdmin\`.
 
-This first version has the services the apps already shared, without routes or templates:
+It has the services the apps already shared, the platform layout and its partials, without routes or controllers yet:
 
 - **Support access** (`Support\SupportAccess`): an operator enters a tenant's own area as one of its owners. Always while the tenant is being set up; once it works, only while an owner allows it, for one of `DURATIONS`. A session lasts `SESSION_MINUTES` at most, never past the authorization, and is checked again on each request.
 - **The operator's copy is never saved** (`Support\SupportCopy`, `Support\SupportCopyGuard`): for those requests the operator acts as a marked copy of themselves, with the tenant and the owner role. Saving it would move the operator's own account to the tenant. That happened in acertev on 2026-11-25: a photo uploaded in a support session saved the copy in cascade.
 - **Presence** (`Presence\Presence`): `users.last_seen_at`, written at most every `WRITE_MINUTES`, "online" within `ONLINE_MINUTES`.
 - **Scheduled task health** (`Health\Heartbeats`): the last run of each cron in `command_runs`, and which ones stopped.
 - **The platform's record** (`Audit\PlatformEvents`, table `platform_events`, since 1.1). It holds what the platform did to a tenant, the support access (allowed, withdrawn, started, ended), and every request that changes something during a support session. Each support session also records its kind (`setup` or `consented`), why it ended (`left` or `withdrawn`) and the operator's IP.
+- **The platform layout** (`templates/platform_admin_layout.tpl`, since 1.2). It has the menu in sections from the app's configuration, the phone dock, and a header with the theme toggle, the bell and the account menu. The package also ships the partials: confirmation, empty list, presence, pagination and the support banner for the tenant's own area.
 
 Messages are in English, with a Portuguese (pt-PT) translation (`__d('platform_admin', …)`).
 
@@ -130,6 +131,76 @@ The app records what its platform area does with `record($event, ['tenant' => �
 A line never holds contents: the event, who, which tenant, a short detail, and the method and path of a request. The tenant's and the actor's names are copied, and there are no foreign keys, so a line outlives a deleted tenant or user.
 
 Translations are cached by NataPHP (`__nata_core__`, 10 days) and not invalidated when the `.mo` changes. After updating the package on a server that already used it, clear the `nata_platform_admin_*` entries of that cache.
+
+### The platform layout
+
+The app's platform controllers use the trait `Controller\Traits\PlatformArea` and call it before rendering, with the operator and the counts of the menu's badges:
+
+```php
+use PlatformAdmin\Controller\Traits\PlatformArea;
+
+class App extends BaseApp {
+    use PlatformArea;
+
+    public function beforeRender() {
+        parent::beforeRender();
+        $this->_platformLayout($this->getAuthUser(), ['tasks' => count((new Heartbeats())->problems())]);
+    }
+}
+```
+
+The view gets the plugin and the layout `platform_admin_layout`. An HTMX request without a layout keeps none. The views stay in the app and fill the blocks `page_title`, `content` and `script`.
+
+The menu and the app's partials come from `Configure::write('PlatformAdmin', ['layout' => …])` (see `View\Layout`):
+
+```php
+'layout' => [
+    'home' => '/plataforma',
+    'logout' => '/sair',
+    'tenantKey' => 'organization_id',   // the account menu links to tenantHome when the operator has a tenant
+    'tenantHome' => ['url' => '/gestao', 'label' => 'Gestão', 'icon' => 'fa-calendar-days'],
+    'partials' => [
+        'head' => 'shared/_head.tpl',       // <head> contents: CSS, fonts, theme script
+        'brand' => 'shared/_logo.tpl',      // receives class='text-2xl'
+        'bell' => 'shared/_notify_bell.tpl', // optional; receives bell_size='btn-sm'
+        'scripts' => 'shared/_platform_scripts.tpl', // htmx, the theme toggle, the #confirm-modal
+    ],
+    'menu' => [
+        ['items' => [
+            ['label' => 'Painel', 'url' => '/plataforma', 'icon' => 'fa-house', 'controller' => 'dashboard', 'dock' => 'Painel'],
+        ]],
+        ['title' => 'Operação', 'items' => [
+            ['label' => 'Tarefas', 'url' => '/plataforma/tarefas', 'icon' => 'fa-heart-pulse', 'controller' => 'tasks', 'badge' => 'tasks', 'dock' => 'Tarefas'],
+            ['label' => 'Flyer', 'url' => '/plataforma/flyer', 'icon' => 'fa-file-image', 'external' => true],
+        ]],
+    ],
+],
+```
+
+An item is active when its `controller` (one or a list) is the current one. The first four items with a `dock` label go to the phone dock, followed by "More". The app's script drives the theme toggle (`[data-theme-toggle]`) and the confirmation dialog (`#confirm-modal`, `[data-confirm-question]`, `[data-confirm-ok]`). Its Tailwind build must scan the package: `@source "./vendor/nataphp/admin/templates/**/*.tpl";`.
+
+**Partials**, in a view rendered with the plugin:
+
+- `{include file='PlatformAdmin/_empty.tpl' icon='fa-store' title='…' text='…'}`, with optional `action_url` and `action_label`;
+- `{include file='PlatformAdmin/_presence.tpl' presence_user=$user}`, where the user entity provides `is_online`, `last_seen_ago` and `last_login_label`;
+- `{include file='PlatformAdmin/_pagination.tpl' url='/plataforma/registo' query=$page_query target='#event-results'}`. It also takes `$page` and `$pages`, and `param` for the page parameter, `pagina` by default.
+
+**The support banner** goes in the tenant's own layout, which is not rendered with the plugin. Pass the path to the view:
+
+```php
+'support_banner' => $session ? [
+    'template' => Templates::path(Templates::SUPPORT_BANNER),
+    'tenant_name' => $tenant->name,
+    'until' => $support->label($support->endsAt($session)),
+    'end_url' => '/plataforma/organizacoes/support_end',
+] : null,
+```
+
+```smarty
+{if $support_banner}{include file=$support_banner.template}{/if}
+```
+
+**Replacing a template.** A view rendered with the plugin searches the app's folders first, then the package's. An app file with the same name replaces the package's, for example `templates/http/Platform/platform_admin_layout.tpl` or `templates/PlatformAdmin/_empty.tpl`. The package's names are its own for this reason: an app file with a common name on the way up, such as `templates/http/layout.tpl`, would win. A layout's name cannot have a folder, because the view keeps only the file name. `Templates::path()` looks for the app's copy the same way.
 
 ### Scheduled task health
 

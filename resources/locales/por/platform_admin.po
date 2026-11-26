@@ -158,3 +158,83 @@ msgstr "Saída do acesso de suporte"
 #: src/Audit/PlatformEvents.php
 msgid "Change during support"
 msgstr "Alteração durante o suporte"
+
+#: templates/platform_admin_layout.tpl
+msgid "Platform"
+msgstr "Plataforma"
+
+#: templates/platform_admin_layout.tpl
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/platform_admin_layout.tpl
+msgid "Close the menu"
+msgstr "Fechar o menu"
+
+#: templates/platform_admin_layout.tpl
+msgid "Switch between the light and the dark theme"
+msgstr "Mudar entre o tema claro e o escuro"
+
+#: templates/platform_admin_layout.tpl
+msgid "Light / dark theme"
+msgstr "Tema claro / escuro"
+
+#: templates/platform_admin_layout.tpl
+msgid "Account"
+msgstr "Conta"
+
+#: templates/platform_admin_layout.tpl
+msgid "Log out"
+msgstr "Sair"
+
+#: templates/platform_admin_layout.tpl
+msgid "Main navigation"
+msgstr "Navegação principal"
+
+#: templates/platform_admin_layout.tpl
+msgid "More"
+msgstr "Mais"
+
+#: templates/PlatformAdmin/_confirm_modal.tpl
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: templates/PlatformAdmin/_confirm_modal.tpl
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/PlatformAdmin/_confirm_modal.tpl
+msgid "Close"
+msgstr "Fechar"
+
+#: templates/PlatformAdmin/_presence.tpl
+msgid "online"
+msgstr "online"
+
+#: templates/PlatformAdmin/_presence.tpl
+msgid "Last login: {0}"
+msgstr "Última entrada: {0}"
+
+#: templates/PlatformAdmin/_presence.tpl
+msgid "seen {0}"
+msgstr "visto {0}"
+
+#: templates/PlatformAdmin/_pagination.tpl
+msgid "Pages"
+msgstr "Páginas"
+
+#: templates/PlatformAdmin/_pagination.tpl
+msgid "Previous page"
+msgstr "Página anterior"
+
+#: templates/PlatformAdmin/_pagination.tpl
+msgid "Next page"
+msgstr "Página seguinte"
+
+#: templates/PlatformAdmin/_support_banner.tpl
+msgid "Support access to <strong>{0}</strong>, until {1}. The owners see that you came in."
+msgstr "Acesso de suporte a <strong>{0}</strong>, até {1}. Os responsáveis veem que entraste."
+
+#: templates/PlatformAdmin/_support_banner.tpl
+msgid "Leave"
+msgstr "Sair"
